@@ -1,0 +1,191 @@
+# ==============================================================================
+# CONCEPTA RAG Configuration
+# All curriculum parameters, models, thresholds, and patterns live here.
+# Strictly NO hardcoded domain constants in Python source code (src/).
+# ==============================================================================
+
+paths:
+  knowledge_base_dir: "knowledge_base"
+  chroma_dir: "data/chroma"
+  prod_db_dir: "data/chroma/prod"
+  prod_collection: "concepta"
+  baseline_db_dir: "data/chroma/baseline"
+  baseline_collection: "baseline"
+  golden_set_path: "data/golden_set.json"
+  eval_output_dir: "output"
+
+models:
+  embedding:
+    name: "intfloat/multilingual-e5-small"
+    device: "cpu"
+    normalize_embeddings: true
+    local_files_only: false
+  reranker:
+    # Empty = ColBERT-style MaxSim on the embedding model (the scorer used in all evaluations & UAT).
+    # abstain.reranker_threshold (0.795) is calibrated on that scale; "BAAI/bge-reranker-v2-m3" needs recalibration.
+    name: ""
+    fallback_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    device: "cpu"
+    batch_size: 16
+    local_files_only: false
+  llm:
+    model: "qwen2.5:1.5b"
+    base_url: "http://127.0.0.1:11434"
+    temperature: 0.0
+    timeout: 120
+    num_predict: 384
+    repeat_penalty: 1.2
+    repeat_last_n: 256
+    top_p: 0.9
+    # Keep the model in memory between questions (Ollama default unloads after 5m idle). Does not affect answers.
+    keep_alive: "30m"
+
+ingestion:
+  # Lines appearing on >= 30% of pages in a single document are stripped as boilerplate
+  boilerplate_frequency_threshold: 0.28
+  
+  # Structural heading patterns across languages (configured, not hardcoded in code)
+  heading_patterns:
+    - "^(?:meeting|pertemuan)\\s+\\d+"
+    - "^(?:bab|chapter)\\s+\\d+"
+    - "^(?:modul|module)\\s+\\d+"
+    - "^(?:lesson|sesi)\\s+\\d+"
+
+  # Imperative verbs for detecting exercises and UI instructions
+  imperative_verbs:
+    id:
+      - "buat"
+      - "buatlah"
+      - "tambahkan"
+      - "tambahkanlah"
+      - "buka"
+      - "bukalah"
+      - "ketik"
+      - "ketikkan"
+      - "klik"
+      - "tekan"
+      - "pilih"
+      - "coba"
+      - "cobalah"
+      - "kerjakan"
+      - "jalankan"
+      - "simpan"
+      - "ubah"
+      - "ganti"
+      - "login"
+      - "masuk"
+      - "perhatikan"
+      - "tulis"
+      - "tuliskan"
+      - "hitung"
+      - "hitunglah"
+    en:
+      - "create"
+      - "add"
+      - "open"
+      - "type"
+      - "click"
+      - "press"
+      - "select"
+      - "try"
+      - "do"
+      - "run"
+      - "save"
+      - "change"
+      - "replace"
+      - "login"
+      - "enter"
+      - "write"
+      - "build"
+      - "complete"
+      - "find"
+
+  # Structural markers for exercises and worksheets
+  exercise_markers:
+    - "____"
+    - "jawaban:"
+    - "answer:"
+    - "latihan"
+    - "exercise"
+    - "tugas"
+    - "task"
+    - "soal"
+    - "kuis"
+    - "quiz"
+    - "homework"
+    - "questions"
+    - "question"
+    - "pertanyaan"
+    - "evaluasi"
+    - "evaluation"
+    - "lembar kerja"
+    - "worksheet"
+    - "hari/tanggal"
+
+  bullet_markers:
+    - "-"
+    - "*"
+    - "•"
+    - "+"
+    - "—"
+
+  screenshot_label_max_words: 4
+
+chunking:
+  min_words: 55
+  target_words: 160
+  max_words: 350
+  sub_chunk_threshold: 1100
+  sub_chunk_size: 700
+  sub_chunk_overlap: 80
+  context_header_template: "{track} > {lesson} > {section}"
+
+retrieval:
+  candidate_k: 20
+  final_top_k: 5
+  rrf_k: 60
+  dense_weight: 1.0
+  bm25_weight: 1.0
+
+  # Query expansion options: 'none', 'corpus_term_expansion', 'multi_query', 'hyde'
+  query_expansion_method: "corpus_term_expansion"
+  expansion_top_terms: 3
+  expansion_similarity_threshold: 0.65
+
+  # Module soft routing
+  routing:
+    enabled: true
+    centroid_boost_weight: 0.20
+
+  # Chunk type filter: exclude these types for conceptual questions
+  conceptual_exclude_types:
+    - "exercise"
+    - "ui_instruction"
+
+abstain:
+  # Calibrated on Dev split
+  reranker_threshold: 0.795
+  margin_gap_threshold: 0.04
+  entailment_threshold: 0.30
+  fallback_answer_id: "Informasi tidak ditemukan pada modul pembelajaran kurikulum."
+  fallback_answer_en: "Information not found in the curriculum learning modules."
+  guardrail_answer_id: "Maaf, saya dirancang sebagai asisten teori dan tidak merekomendasikan pemberian jawaban kode instan, perbaikan kode otomatis, atau pengerjaan tugas secara langsung. Mari kita diskusikan logika dan konsep teorinya langkah demi langkah!"
+  guardrail_answer_en: "Sorry, I am designed as a theory learning assistant and do not provide instant code answers, automated code fixes, or direct assignment solutions. Let's discuss the underlying logic and theoretical concepts step by step!"
+
+generator:
+  # Options: 'llm_closed', 'extractive_v2'
+  default_mode: "llm_closed"
+  citation_format: "[{module}, Hal. {page}]"
+
+validator:
+  qa_relevance_threshold: 0.20
+  entailment_threshold: 0.35
+
+evaluation:
+  dev_ratio: 0.60
+  test_ratio: 0.40
+  bootstrap_samples: 1000
+  random_seeds:
+    - 42
+    - 123
+    - 999

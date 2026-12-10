@@ -1,0 +1,29 @@
+# CONCEPTA runtime dependencies (only what src/ and scripts/ import)
+
+# Web UI
+streamlit==1.65.0
+
+# RAG framework
+langchain-core==1.6.5
+langchain-community==0.4.2
+langchain-chroma==1.1.0
+langchain-huggingface==1.2.2
+langchain-text-splitters==1.1.2
+
+# Vector database, lexical index, PDF reader
+chromadb==1.5.9
+rank-bm25==0.2.2
+pypdf==6.19.0
+cryptography==50.0.1  # some curriculum PDFs are AES-encrypted
+
+# Embedding and reranker models
+torch==2.14.0
+transformers==5.17.0
+sentence-transformers==6.1.0
+
+# Utilities
+numpy==2.5.3
+pandas==3.0.6
+PyYAML==6.0.3
+requests==2.34.2
+python-dotenv==1.2.3

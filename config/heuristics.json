@@ -1,0 +1,84 @@
+{
+    "code_markers": [
+        "codes",
+        "code"
+    ],
+    "activity_markers": [
+        "exercise",
+        "exercises",
+        "latihan",
+        "tugas",
+        "activity",
+        "activities",
+        "do it urself",
+        "do it yourself"
+    ],
+    "question_markers": [
+        "questions",
+        "question",
+        "pertanyaan",
+        "soal"
+    ],
+    "structure_markers": [
+        "contoh",
+        "output",
+        "syntax"
+    ],
+    "noise_exact": [
+        "timedoor coding academy",
+        "timedoor academy",
+        "table of contents",
+        "contents"
+    ],
+    "noise_patterns": [
+        "^source\\s*:",
+        "^https?://",
+        "^www\\.",
+        "^page\\s+\\d+",
+        "^table\\s+of\\s+contents\\b"
+    ],
+    "explanation_indicators": [
+        "\\badalah\\b",
+        "\\bmerupakan\\b",
+        "\\byaitu\\b",
+        "\\bberarti\\b",
+        "\\bdigunakan\\b",
+        "\\bberfungsi\\b",
+        "\\bsebagai\\b",
+        "\\bartinya\\b",
+        "\\brefers to\\b",
+        "\\bmeans\\b",
+        "\\bdefinisi\\b",
+        "\\bpengertian\\b",
+        "\\bkegunaan\\b",
+        "\\bis a\\b",
+        "\\bis an\\b",
+        "\\bis the\\b",
+        "\\bis started\\b",
+        "\\bcontains\\b",
+        "\\binside\\b",
+        "\\busually\\b",
+        "\\bcalled\\b",
+        "\\bstands for\\b"
+    ],
+    "programming_keywords": [
+        "function",
+        "const",
+        "let",
+        "var",
+        "return",
+        "if",
+        "else",
+        "for",
+        "while",
+        "def",
+        "class",
+        "import",
+        "from",
+        "print",
+        "elif",
+        "except",
+        "try",
+        "lambda"
+    ]
+}
